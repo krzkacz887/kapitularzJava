@@ -1,0 +1,16 @@
+### Zapytanie 1: Pobieranie wszystkich użytkowników (GET)
+GET http://localhost:8080/api/uzytkownicy
+Accept: application/json
+
+###
+
+### Zapytanie 2: Dodawanie nowego użytkownika (POST)
+POST http://localhost:8080/api/uzytkownicy
+Content-Type: application/json
+
+{
+  "login": "janek",
+  "imie": "Jan",
+  "nazwisko": "Kowalski",
+  "rola": "ADMIN"
+}
