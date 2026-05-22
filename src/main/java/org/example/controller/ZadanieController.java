@@ -23,6 +23,7 @@ public class ZadanieController {
     public List<Zadanie> wszystkieZadania() {
         return zadanieRepo.findAll();
     }
+
     @GetMapping("/{id}")
     public Zadanie findZadanieById(@PathVariable long id){
         return zadanieRepo.findById(id).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(

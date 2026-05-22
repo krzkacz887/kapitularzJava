@@ -1,5 +1,6 @@
 package org.example.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.example.model.Zadanie;
@@ -16,6 +17,7 @@ public class ZadanieNaKarcie {
 
     @ManyToOne
     @JoinColumn(name = "proba_id")
+    @JsonIgnoreProperties("zadaniaNaKarcie")
     private Proba proba;
 
     @ManyToOne
@@ -24,6 +26,6 @@ public class ZadanieNaKarcie {
 
     private String stan;
     private String komentarz;
-    private String materiały;
+    private String materialy;
 
 }
