@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 public interface ProbaRepo extends JpaRepository<Proba, Long>{
-    Optional<Proba> findByUzytkownik_Login(String login);
+    Optional<Proba> findByUzytkownikId(long id);
 }

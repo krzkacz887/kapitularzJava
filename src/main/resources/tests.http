@@ -9,10 +9,12 @@ POST http://localhost:8080/api/uzytkownicy
 Content-Type: application/json
 
 {
-  "login": "janek",
+  "login": "boks2",
   "imie": "Jan",
   "nazwisko": "Kowalski",
-  "rola": "ADMIN"
+  "rola": "ADMIN",
+  "stopien": "HO",
+  "haslo": "haslo123"
 }
 
 ### 3. Tworzenie globalnego zadania (np. bazy zadań)
@@ -35,8 +37,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "uzytkownik": { "id": 1 },
-  "autorProby": { "id": 2 },
+  "uzytkownik": { "id": 4 },
+  "autorProby": { "id": 1 },
   "stopien": "Ćwik",
   "dataOtwarcia": "2026-05-22",
   "zadaniaNaKarcie": [
@@ -59,8 +61,17 @@ Accept: application/json
 GET http://localhost:8080/api/proby
 
 ###
-DELETE http://localhost:8080/api/proby/12
+DELETE http://localhost:8080/api/proby/14
 
 ###
-GET http://localhost:8080/api/proby/13/zadania
+GET http://localhost:8080/api/proby/18/zadania
 Accept: application/json
+
+###
+PATCH http://localhost:8080/api/proby/18/zaliczZadanie/14
+Content-Type: application/json
+
+{
+  "stan": "OTWARTA",
+  "komentarz": "Wymaga poprawy dokumentacji"
+}

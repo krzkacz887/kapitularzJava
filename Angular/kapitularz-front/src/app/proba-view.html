@@ -1,0 +1,53 @@
+<div class="proba-container" *ngIf="proba">
+  <h3>Próba na stopień: {{ proba.stopien }}</h3>
+  <p><strong>Opiekun:</strong> {{ proba.autorProby?.imie }} {{ proba.autorProby?.nazwisko }}</p>
+
+  <table class="table">
+    <thead>
+    <tr>
+      <th>NR</th>
+      <th>Treść zadania</th>
+      <th>Stan</th>
+      <th>Komentarz</th>
+      <th *ngIf="czyMozeZaliczac">Akcje</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let item of proba.zadaniaNaKarcie; let i = index">
+      <td>{{ i + 1 }}</td>
+      <td>{{ item.zadanie?.tresc }}</td>
+      <td>
+        <span class="badge" [ngClass]="item.stan">{{ item.stan }}</span>
+      </td>
+      <td>
+        <!-- Drobna edycja komentarza jeśli opiekun/admin -->
+        <input
+          *ngIf="czyMozeZaliczac"
+          type="text"
+          [(ngModel)]="item.komentarz"
+          placeholder="Dodaj komentarz..."
+          class="form-control-sm"
+        />
+        <span *ngIf="!czyMozeZaliczac">{{ item.komentarz || '—' }}</span>
+      </td>
+
+      <!-- PRZYCISKI TYLKO DLA OPIEKUNA/ADMINA -->
+      <td *ngIf="czyMozeZaliczac">
+        <button
+          *ngIf="item.stan !== 'ZALICZONE'"
+          (click)="zaliczZadanie(item, 'ZALICZONE')"
+          class="btn btn-success btn-sm">
+          Zalicz
+        </button>
+
+        <button
+          *ngIf="item.stan !== 'OTWARTA'"
+          (click)="zaliczZadanie(item, 'OTWARTA')"
+          class="btn btn-warning btn-sm">
+          Otwórz
+        </button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

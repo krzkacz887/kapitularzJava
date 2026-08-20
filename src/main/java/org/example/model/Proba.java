@@ -1,9 +1,11 @@
 package org.example.model;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.view.Views;
 
 import java.util.Date;
 import java.util.List;
@@ -14,17 +16,21 @@ import java.util.List;
 public class Proba{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonView(Views.Publiczne.class)
     private Long id;
 
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "uzytkownik_id", unique = true)
+    @JsonView(Views.Publiczne.class)
     private Uzytkownik uzytkownik;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "autor_id")
+    @JsonView(Views.Publiczne.class)
     private Uzytkownik autorProby;
 
     @OneToMany(mappedBy = "proba", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonView(Views.Publiczne.class)
     private List<ZadanieNaKarcie> zadaniaNaKarcie;
 
     private String dataOtwarcia;
