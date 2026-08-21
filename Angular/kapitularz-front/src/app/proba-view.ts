@@ -7,7 +7,8 @@ import { Proba, ZadanieNaKarcie, Api } from './services/api';
   selector: 'app-proba-view',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './proba-view.html'
+  templateUrl: './proba-view.html',
+  styleUrl: 'style.css'
 })
 export class ProbaViewComponent{
   @Input() proba!: Proba;

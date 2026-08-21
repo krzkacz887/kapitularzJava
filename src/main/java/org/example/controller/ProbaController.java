@@ -1,10 +1,7 @@
 package org.example.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import org.example.model.Proba;
-import org.example.model.Uzytkownik;
-import org.example.model.Zadanie;
-import org.example.model.ZadanieNaKarcie;
+import org.example.model.*;
 import org.example.repository.ProbaRepo;
 import org.example.repository.UzytkownikRepo;
 import org.example.repository.ZadanieRepo;
@@ -12,6 +9,7 @@ import org.example.view.Views;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -38,26 +36,29 @@ public class ProbaController {
     }
 
     @PostMapping
-    public Proba createProba(@RequestBody Proba proba) {
-        if (proba.getUzytkownik() != null && proba.getUzytkownik().getId() != null) {
-            Uzytkownik uzytkownik = uzytkownikRepo.findById(proba.getUzytkownik().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma użytkownika o ID: " + proba.getUzytkownik().getId()));
-            proba.setUzytkownik(uzytkownik);
+    @Transactional
+    @JsonView(Views.Publiczne.class)
+    public Proba createProba(@RequestBody CreateProbaDTO dto) {
+        if (dto.getUzytkownikId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wymagane jest uzytkownikId!");
         }
-        if (proba.getAutorProby() != null && proba.getAutorProby().getId() != null) {
-            Uzytkownik autor = uzytkownikRepo.findById(proba.getAutorProby().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma autora o ID: " + proba.getAutorProby().getId()));
-            proba.setAutorProby(autor);
+        if (dto.getAutorProbyId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wymagane jest autorProbyId!");
         }
-        if (proba.getZadaniaNaKarcie() != null) {
-            for (ZadanieNaKarcie zadNaKarcie : proba.getZadaniaNaKarcie()) {
-                zadNaKarcie.setProba(proba);
+        Uzytkownik uzytkownik = uzytkownikRepo.findById(dto.getUzytkownikId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika o ID: " + dto.getUzytkownikId()));
+        Uzytkownik autor = uzytkownikRepo.findById(dto.getAutorProbyId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono autora o ID: " + dto.getAutorProbyId()));
+        Proba nowaProba = new Proba();
+        nowaProba.setUzytkownik(uzytkownik);
+        nowaProba.setAutorProby(autor);
+        nowaProba.setStopien(dto.getStopien());
+        nowaProba.setDataOtwarcia(dto.getDataOtwarcia());
 
-                if (zadNaKarcie.getZadanie() != null && zadNaKarcie.getZadanie().getId() != null) {
-                    Zadanie zadanie = zadanieRepo.findById(zadNaKarcie.getZadanie().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma zadania o ID: " + zadNaKarcie.getZadanie().getId()));
-                    zadNaKarcie.setZadanie(zadanie);
-                }
-            }
-        }
-        return probaRepo.save(proba);
+        Proba zapisana = probaRepo.save(nowaProba);
+
+        probaRepo.flush();
+        return zapisana;
     }
 
     @GetMapping("/{id}")

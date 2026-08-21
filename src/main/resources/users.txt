@@ -1,0 +1,16 @@
+{
+  "login": "boks2",
+  "imie": "Jan",
+  "nazwisko": "Kowalski",
+  "rola": "ADMIN",
+  "stopien": "HO",
+  "haslo": "haslo123"
+}
+
+jan bąk
+bak
+haslo: noga
+
+maks ww
+win
+haslo: wina

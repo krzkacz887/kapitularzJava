@@ -61,10 +61,10 @@ Accept: application/json
 GET http://localhost:8080/api/proby
 
 ###
-DELETE http://localhost:8080/api/proby/14
+DELETE http://localhost:8080/api/proby/57
 
 ###
-GET http://localhost:8080/api/proby/18/zadania
+GET http://localhost:8080/api/proby/58
 Accept: application/json
 
 ###
@@ -75,3 +75,4 @@ Content-Type: application/json
   "stan": "OTWARTA",
   "komentarz": "Wymaga poprawy dokumentacji"
 }
+

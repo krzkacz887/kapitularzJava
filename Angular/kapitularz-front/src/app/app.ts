@@ -4,21 +4,26 @@ import { FormsModule } from '@angular/forms';
 import { Api, Proba, Uzytkownik } from './services/api';
 import {ProbaViewComponent} from './proba-view';
 import {DodajPodopiecznegoComponent} from './dodajUzytkownika';
+import {ListaPodopiecznychComponent} from './listaProb-view';
+import {DodajProbeComponent} from './dodajProbe-view';
+import { forkJoin } from 'rxjs';
+import {listaZadanComponent} from './listaZadan-view';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProbaViewComponent, DodajPodopiecznegoComponent],
+  imports: [CommonModule, FormsModule, ProbaViewComponent, DodajPodopiecznegoComponent, ListaPodopiecznychComponent, DodajProbeComponent, listaZadanComponent],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrls: ['./app.css', 'style.css']
 })
 export class App implements OnInit{
   loginInput: string = '';
   hasloInput: string = '';
   zalogowano: boolean = false;
   zalogowanyUzytkownik?: Uzytkownik;
-  mojaProba?: Proba;
+  mojaProba: Proba | null = null;
   blad: string = '';
+  podopieczni: any[] = [];
 
   constructor(
     private apiService: Api,
@@ -30,9 +35,7 @@ export class App implements OnInit{
     if (savedUser) {
       this.zalogowanyUzytkownik = JSON.parse(savedUser);
       this.zalogowano = true;
-      if (this.zalogowanyUzytkownik?.id) {
-        this.pobierzProbeUzytkownika(this.zalogowanyUzytkownik.id);
-      }
+      this.odswiezDane();
     }
   }
 
@@ -43,17 +46,17 @@ export class App implements OnInit{
 
     this.apiService.zaloguj({ login: this.loginInput, haslo: this.hasloInput }).subscribe({
       next: (user) => {
+        // 1. Zapisz użytkownika w pamięci i stanie
         this.zalogowanyUzytkownik = user;
         this.zalogowano = true;
-
         sessionStorage.setItem('currentUser', JSON.stringify(user));
+
+        // 2. Pobierz odpowiednie dane ZANIM wymusisz odświeżenie widoku
+        this.odswiezDane();
+
+        // 3. Wyczyść pola formularza
         this.loginInput = '';
         this.hasloInput = '';
-
-        if (user.id) {
-          this.pobierzProbeUzytkownika(user.id);
-        }
-        this.cdr.detectChanges();
       },
       error: (err) => {
         this.hasloInput = '';
@@ -62,14 +65,52 @@ export class App implements OnInit{
         } else {
           this.blad = 'Błąd połączenia z serwerem.';
         }
+        this.cdr.detectChanges();
       }
     });
   }
 
   odswiezDane(): void {
-    console.log('Użytkownik został pomyślnie dodany!');
-    if (this.zalogowanyUzytkownik?.id) {
-      this.pobierzProbeUzytkownika(this.zalogowanyUzytkownik.id);
+    if (!this.zalogowanyUzytkownik) return;
+
+    if (this.zalogowanyUzytkownik.rola === 'USER') {
+      this.apiService.getProbaByUzytkownikId(this.zalogowanyUzytkownik.id).subscribe({
+        next: (proba) => {
+          this.mojaProba = proba;
+          this.cdr.detectChanges(); // Wymuś aktualizację po pobraniu próby
+        },
+        error: () => {
+          this.mojaProba = null;
+          this.cdr.detectChanges();
+        }
+      });
+    } else if (this.zalogowanyUzytkownik.rola === 'OPIEKUN' || this.zalogowanyUzytkownik.rola === 'ADMIN') {
+      forkJoin({
+        uzytkownicy: this.apiService.wszyscyUzytkownicy(),
+        proby: this.apiService.getAllProby()
+      }).subscribe({
+        next: ({ uzytkownicy, proby }) => {
+          const listaUzytkownikow = uzytkownicy || [];
+          const listaProb = proby || [];
+
+          const harcerze = listaUzytkownikow.filter(
+            u => u.rola && u.rola.toUpperCase() === 'USER'
+          );
+
+          this.podopieczni = harcerze.map(harcerz => {
+            const probaHarcerza = listaProb.find(p => p.uzytkownik?.id === harcerz.id);
+            return {
+              ...harcerz,
+              proba: probaHarcerza || null
+            };
+          });
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Błąd pobierania danych:', err);
+          this.cdr.detectChanges();
+        }
+      });
     }
   }
 
@@ -85,7 +126,7 @@ export class App implements OnInit{
 
   wyloguj(): void {
     this.zalogowanyUzytkownik = undefined;
-    this.mojaProba = undefined;
+    this.mojaProba = null;
     this.loginInput = '';
     this.blad = '';
   }

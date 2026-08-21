@@ -18,7 +18,6 @@ export interface CreateUzytkownikDto {
   nazwisko: string;
   rola: string;
   stopien: string;
-  opiekunId?: number;
 }
 
 export interface LoginInfo {
@@ -31,6 +30,14 @@ export interface Zadanie{
   kategoria: string;
   stopien: string;
   tresc: string;
+}
+
+export interface DodajZadanieDto {
+  zadanieId?: number;
+  tresc?: string;
+  kategoria?: string;
+  komentarz?: string;
+  materialy?: string;
 }
 
 export interface ZadanieNaKarcie {
@@ -48,6 +55,13 @@ export interface Proba {
   uzytkownik?: Uzytkownik;
   autorProby?: Uzytkownik;
   zadaniaNaKarcie?: ZadanieNaKarcie[];
+}
+
+export interface CreateProbaDto {
+  uzytkownikId: number;
+  autorProbyId: number;
+  stopien: string;
+  dataOtwarcia?: string;
 }
 
 @Injectable({
@@ -89,14 +103,14 @@ export class Api {
   getProbaByUzytkownikId(uzytkownikId: number): Observable<Proba> {
     return this.http.get<Proba>(`${this.probaUrl}/uzytkownik/${uzytkownikId}`);
   }
-  createProba(proba: Proba): Observable<Proba> {
+  createProba(proba: CreateProbaDto): Observable<Proba> {
     return this.http.post<Proba>(this.probaUrl, proba);
   }
   deleteProbaById(id: number): Observable<void> {
     return this.http.delete<void>(`${this.probaUrl}/${id}`);
   }
   getZadaniaZProby(id: number): Observable<ZadanieNaKarcie[]> {
-    return this.http.get<Zadanie[]>(`${this.probaUrl}/${id}/zadania`);
+    return this.http.get<ZadanieNaKarcie[]>(`${this.probaUrl}/${id}/zadania`);
   }
   addZadanieToProba(probaId: number, zadanieId: number): Observable<ZadanieNaKarcie> {
     return this.http.post<ZadanieNaKarcie>(`${this.probaUrl}/${probaId}/zadania`, zadanieId);
