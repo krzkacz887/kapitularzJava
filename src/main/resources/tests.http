@@ -31,37 +31,23 @@ Content-Type: application/json
 GET http://localhost:8080/api/zadania
 
 
-### 4. Tworzenie próby i podpięcie zadania o ID 1
+### 4. Tworzenie próby
 POST http://localhost:8080/api/proby
 Content-Type: application/json
 Accept: application/json
 
 {
-  "uzytkownik": { "id": 4 },
-  "autorProby": { "id": 1 },
+  "uzytkownikId": 9 ,
+  "autorProbyId": 7,
   "stopien": "Ćwik",
-  "dataOtwarcia": "2026-05-22",
-  "zadaniaNaKarcie": [
-    {
-      "zadanie": { "id": 1 },
-      "stan": "OTWARTA",
-      "komentarz": "Zadanie zatwierdzone przez kapitułę",
-      "materialy": "www.schronisko-link.pl"
-    },
-    {
-      "zadanie": { "id": 2 },
-      "stan": "OTWARTA",
-      "komentarz": "Zadanie zatwierdzone przez kapitułę",
-      "materialy": "www.schronisko-link.pl"
-    }
-  ]
+  "dataOtwarcia": "2026-05-22"
 }
 
 ###
 GET http://localhost:8080/api/proby
 
 ###
-DELETE http://localhost:8080/api/proby/57
+DELETE http://localhost:8080/api/proby/111
 
 ###
 GET http://localhost:8080/api/proby/58

@@ -1,53 +1,139 @@
-<div class="proba-container" *ngIf="proba">
-  <h3>Próba na stopień: {{ proba.stopien }}</h3>
-  <p><strong>Opiekun:</strong> {{ proba.autorProby?.imie }} {{ proba.autorProby?.nazwisko }}</p>
+<div class="proba-card" *ngIf="proba">
+  <!-- Nagłówek i status próby -->
+  <div class="proba-header">
+    <div>
+      <h3>Próba na stopień: <span class="badge-stopien">{{ proba.stopien }}</span></h3>
+      <p class="opiekun-info">
+        <strong>Opiekun:</strong> {{ proba.autorProby?.imie }} {{ proba.autorProby?.nazwisko }}
+      </p>
+    </div>
 
-  <table class="table">
-    <thead>
-    <tr>
-      <th>NR</th>
-      <th>Treść zadania</th>
-      <th>Stan</th>
-      <th>Komentarz</th>
-      <th *ngIf="czyMozeZaliczac">Akcje</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let item of proba.zadaniaNaKarcie; let i = index">
-      <td>{{ i + 1 }}</td>
-      <td>{{ item.zadanie?.tresc }}</td>
-      <td>
-        <span class="badge" [ngClass]="item.stan">{{ item.stan }}</span>
-      </td>
-      <td>
-        <!-- Drobna edycja komentarza jeśli opiekun/admin -->
-        <input
-          *ngIf="czyMozeZaliczac"
-          type="text"
-          [(ngModel)]="item.komentarz"
-          placeholder="Dodaj komentarz..."
-          class="form-control-sm"
-        />
-        <span *ngIf="!czyMozeZaliczac">{{ item.komentarz || '—' }}</span>
-      </td>
+    <!-- Pasek postępu i status zaliczenia -->
+    <div class="progress-section">
+      <div class="progress-text">
+        Postęp: {{ pobierzZaliczoneZadaniaCount() }} / {{ proba.zadaniaNaKarcie?.length || 0 }}
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" [style.width.%]="obliczProcentPostepu()"></div>
+      </div>
+    </div>
+  </div>
 
-      <!-- PRZYCISKI TYLKO DLA OPIEKUNA/ADMINA -->
-      <td *ngIf="czyMozeZaliczac">
+  <!-- Tabela z zadaniami -->
+  <div class="table-responsive">
+    <table class="proba-table">
+      <thead>
+      <tr>
+        <th class="col-nr">Nr</th>
+        <th>Treść zadania</th>
+        <th class="col-stan">Stan</th>
+        <th>Komentarz opiekuna</th>
+        <th *ngIf="czyMozeZaliczac" class="col-akcje">Akcje</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let item of proba.zadaniaNaKarcie; let i = index" [class.is-done]="item.stan === 'ZALICZONE'">
+        <td class="col-nr">{{ i + 1 }}</td>
+        <td class="tresc-cell">{{ item.zadanie?.tresc }}</td>
+        <td class="col-stan">
+            <span class="badge-status" [ngClass]="item.stan?.toLowerCase()">
+              {{ item.stan }}
+            </span>
+        </td>
+        <td>
+          <input
+            *ngIf="czyMozeZaliczac"
+            type="text"
+            [(ngModel)]="item.komentarz"
+            placeholder="Dodaj komentarz..."
+            class="form-control-sm"
+          />
+          <span *ngIf="!czyMozeZaliczac" class="komentarz-text">
+              {{ item.komentarz || '—' }}
+            </span>
+        </td>
+
+        <!-- Przyski akcji dla opiekuna -->
+        <td *ngIf="czyMozeZaliczac" class="col-akcje">
+          <div class="btn-group">
+            <button
+              *ngIf="item.stan !== 'ZALICZONE'"
+              (click)="zaliczZadanie(item, 'ZALICZONE')"
+              class="btn btn-success btn-sm">
+              Zalicz
+            </button>
+
+            <button
+              *ngIf="item.stan !== 'OTWARTA'"
+              (click)="zaliczZadanie(item, 'OTWARTA')"
+              class="btn btn-warning btn-sm">
+              Otwórz
+            </button>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SEKCJA FORMULARZA DODAWANIA ZADANIA -->
+  <div *ngIf="czyMozeZaliczac" class="dodaj-zadanie-section">
+    <button
+      *ngIf="!pokazFormularzNowegoZadania"
+      (click)="otworzFormularz()"
+      class="btn btn-primary">
+      + Dodaj nowe zadanie do próby
+    </button>
+
+    <div *ngIf="pokazFormularzNowegoZadania" class="formularz-box">
+      <h4>Nowe zadanie</h4>
+
+      <div class="form-group">
+        <label>Treść zadania:</label>
+        <textarea
+          [(ngModel)]="noweZadanie.tresc"
+          placeholder="Wpisz treść zadania..."
+          rows="3"
+          class="form-control">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Kategoria:</label>
+        <select [(ngModel)]="noweZadanie.kategoria" class="form-control">
+          <option *ngFor="let kat of kategorieZadan" [value]="kat">
+            {{ kat }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-actions">
         <button
-          *ngIf="item.stan !== 'ZALICZONE'"
-          (click)="zaliczZadanie(item, 'ZALICZONE')"
-          class="btn btn-success btn-sm">
-          Zalicz
+          (click)="stworzIDodajZadanie()"
+          [disabled]="!noweZadanie.tresc.trim()"
+          class="btn btn-success">
+          Zapisz i dodaj
         </button>
-
         <button
-          *ngIf="item.stan !== 'OTWARTA'"
-          (click)="zaliczZadanie(item, 'OTWARTA')"
-          class="btn btn-warning btn-sm">
-          Otwórz
+          (click)="resetujFormularz()"
+          class="btn btn-secondary">
+          Anuluj
         </button>
-      </td>
-    </tr>
-    </tbody>
-  </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sekcja zamknięcia próby -->
+  <div class="proba-footer" *ngIf="czyMozeZaliczac">
+    <div *ngIf="czyWszystkieZaliczone()" class="zamkniecie-box success">
+      <span>Wszystkie zadania zostały zaliczone! Możesz zamknąć próbę.</span>
+      <button (click)="zamknijProbe()" class="btn btn-close-proba">
+        Zamknij próbę
+      </button>
+    </div>
+
+    <div *ngIf="!czyWszystkieZaliczone()" class="zamkniecie-info">
+      <span>Wszystkie zadania muszą zostać zaliczone, aby zamknąć próbę.</span>
+    </div>
+  </div>
 </div>

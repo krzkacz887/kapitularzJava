@@ -2,9 +2,11 @@ package org.example.controller;
 
 import org.example.model.Uzytkownik;
 import org.example.model.Zadanie;
+import org.example.model.ZadanieDto;
 import org.example.repository.UzytkownikRepo;
 import org.example.repository.ZadanieRepo;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,7 +32,14 @@ public class ZadanieController {
                 org.springframework.http.HttpStatus.NOT_FOUND, "Nie znaleziono zadania o id: " + id));
     }
     @PostMapping
-    public Zadanie createZadanie(@RequestBody Zadanie zadanie) {
-        return zadanieRepo.save(zadanie);
+    public ResponseEntity<Zadanie> createZadanie(@RequestBody ZadanieDto dto) {
+        Zadanie zadanie = new Zadanie();
+        zadanie.setTresc(dto.getTresc());
+        zadanie.setKategoria(dto.getKategoria());
+        zadanie.setStopien(dto.getStopien());
+
+        Zadanie zapisane = zadanieRepo.save(zadanie);
+        return ResponseEntity.ok(zapisane);
     }
+
 }

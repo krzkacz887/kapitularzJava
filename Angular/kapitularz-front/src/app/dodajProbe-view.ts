@@ -22,8 +22,14 @@ import { Uzytkownik, Api, CreateProbaDto } from './services/api';
         <!-- Wybór użytkownika -->
         <div class="form-group">
           <label for="uzytkownik">Wybierz użytkownika:</label>
-          <select [(ngModel)]="formularz.uzytkownikId" name="uzytkownikId" id="uzytkownik" class="form-control" required>
-            <option [ngValue]="null" disabled selected>-- Wybierz użytkownika --</option>
+          <select
+            [(ngModel)]="formularz.uzytkownikId"
+            (change)="czyscKomunikaty()"
+            name="uzytkownikId"
+            id="uzytkownik"
+            class="form-control"
+            required>
+            <option [ngValue]="null" disabled selected>Wybierz użytkownika</option>
             <option *ngFor="let user of uzytkownicy" [ngValue]="user.id">
               {{ user.imie }} {{ user.nazwisko }} ({{ user.login }}) - {{ user.rola }}
             </option>
@@ -32,12 +38,18 @@ import { Uzytkownik, Api, CreateProbaDto } from './services/api';
 
         <!-- Wybór stopnia -->
         <div class="form-group">
-          <label for="stopien">Stopień próby:</label>
-          <select [(ngModel)]="formularz.stopien" name="stopien" id="stopien" class="form-control" required>
-            <option value="" disabled selected>-- Wybierz stopień --</option>
-            <option value="Młodzik/Ochotniczka">Młodzik / Ochotniczka</option>
-            <option value="Wywiadowca/Tropicielka">Wywiadowca / Tropicielka</option>
-            <option value="Ćwik/Pionierka">Ćwik / Pionierka</option>
+          <label for="stopien">Próba na stopień:</label>
+          <select
+            [(ngModel)]="formularz.stopien"
+            (change)="czyscKomunikaty()"
+            name="stopien"
+            id="stopien"
+            class="form-control"
+            required>
+            <option value="" disabled selected>Wybierz stopień</option>
+            <option value="Młodzik">Młodzik / Ochotniczka</option>
+            <option value="Wywiadowca">Wywiadowca / Tropicielka</option>
+            <option value="Ćwik">Ćwik / Pionierka</option>
             <option value="HO">HO</option>
             <option value="HR">HR</option>
           </select>
@@ -64,6 +76,14 @@ export class DodajProbeComponent implements OnInit {
   komunikatSukcesu: string = '';
   komunikatBledow: string = '';
 
+  readonly listaStopni: string[] = [
+    'Młodzik',
+    'Wywiadowca',
+    'Ćwik',
+    'HO',
+    'HR'
+  ];
+
   constructor(private apiService: Api) {}
 
   ngOnInit() {
@@ -79,7 +99,14 @@ export class DodajProbeComponent implements OnInit {
     });
   }
 
+  czyscKomunikaty(): void {
+    this.komunikatSukcesu = '';
+    this.komunikatBledow = '';
+  }
+
   stworzProbe(): void {
+    this.czyscKomunikaty();
+
     if (!this.formularz.uzytkownikId || !this.formularz.stopien) {
       this.komunikatBledow = 'Wybierz użytkownika oraz stopień.';
       return;
@@ -90,11 +117,25 @@ export class DodajProbeComponent implements OnInit {
       return;
     }
 
-    this.komunikatSukcesu = '';
-    this.komunikatBledow = '';
+    // Pobranie wybranego użytkownika z lokalnej tablicy
+    const wybranyUser = this.uzytkownicy.find(u => u.id === Number(this.formularz.uzytkownikId));
+
+    if (!wybranyUser) {
+      this.komunikatBledow = 'Nie znaleziono użytkownika.';
+      return;
+    }
+
+    // Sprawdzenie poziomu stopnia
+    const indeksAktualny = this.listaStopni.indexOf(wybranyUser.stopien);
+    const indeksWybrany = this.listaStopni.indexOf(this.formularz.stopien);
+
+    if (indeksAktualny !== -1 && indeksWybrany <= indeksAktualny) {
+      this.komunikatBledow = `Nie można otworzyć próby na stopień równy lub niższy niż obecnie posiadany (${wybranyUser.stopien})`;
+      return;
+    }
 
     const payload: CreateProbaDto = {
-      uzytkownikId: this.formularz.uzytkownikId,
+      uzytkownikId: Number(this.formularz.uzytkownikId),
       autorProbyId: this.opiekunId,
       stopien: this.formularz.stopien,
       dataOtwarcia: this.formularz.dataOtwarcia
@@ -103,13 +144,13 @@ export class DodajProbeComponent implements OnInit {
     this.apiService.createProba(payload).subscribe({
       next: () => {
         this.komunikatSukcesu = 'Pomyślnie otwarto nową próbę!';
-        this.formularz = this.pustyFormularz();
-        this.poDodaniu.emit();
+        this.formularz = this.pustyFormularz(); // Reset pól formularza
+        this.poDodaniu.emit(); // Emisja zdarzenia do rodzica, żeby odświeżył listę prób!
       },
       error: (err) => {
-        console.error('Błąd podczas tworzenia próby:', err);
+        console.error('Błąd tworzenia próby:', err);
         if (err.status === 500) {
-          this.komunikatBledow = 'Użytkownik posiada już otwartą próbę.';
+          this.komunikatBledow = 'Błąd serwera. Prawdopodobnie użytkownik ma już otwartą próbę.';
         } else {
           this.komunikatBledow = err.error?.message || 'Nie udało się dodać próby.';
         }

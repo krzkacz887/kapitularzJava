@@ -14,3 +14,8 @@ haslo: noga
 maks ww
 win
 haslo: wina
+
+
+jan bez
+bez
+haslo: beza

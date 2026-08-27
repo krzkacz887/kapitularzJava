@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import {Observable, switchMap} from 'rxjs';
 
 export interface Uzytkownik {
   id: number;
@@ -27,6 +27,12 @@ export interface LoginInfo {
 
 export interface Zadanie{
   id: number;
+  kategoria: string;
+  stopien: string;
+  tresc: string;
+}
+
+export interface ZadanieDto{
   kategoria: string;
   stopien: string;
   tresc: string;
@@ -93,6 +99,10 @@ export class Api {
   zaloguj(credentials: LoginInfo): Observable<Uzytkownik> {
     return this.http.post<Uzytkownik>(`${this.uzytkownikUrl}/login`, credentials);
   }
+  zmienStopienUzytkownika(uzytkownikId: number, nowyStopien: string): Observable<Uzytkownik> {
+    return this.http.patch<Uzytkownik>(`${this.uzytkownikUrl}/${uzytkownikId}/stopien`, { stopien: nowyStopien });
+  }
+
   // proba
   getAllProby(): Observable<Proba[]> {
     return this.http.get<Proba[]>(this.probaUrl);
@@ -122,6 +132,7 @@ export class Api {
     });
   }
 
+
   // zadanie
   wszystkieZadania(): Observable<Zadanie[]>{
     return this.http.get<Zadanie[]>(`${this.zadanieUrl}`);
@@ -129,7 +140,12 @@ export class Api {
   findZadaniebyId(id: number): Observable<Zadanie>{
     return this.http.get<Zadanie>(`${this.zadanieUrl}/${id}`);
   }
-  createZadanie(zadanie: Zadanie): Observable<Zadanie>{
+  createZadanie(zadanie: ZadanieDto): Observable<Zadanie>{
     return this.http.post<Zadanie>(`${this.zadanieUrl}`, zadanie);
+  }
+  createAndAddZadanie(probaId: number, zadanieDto: { tresc: string; kategoria: string; stopien: string }): Observable<ZadanieNaKarcie> {
+    return this.createZadanie(zadanieDto).pipe(
+      switchMap((noweZadanie: Zadanie) => this.addZadanieToProba(probaId, noweZadanie.id!))
+    );
   }
 }

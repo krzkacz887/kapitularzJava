@@ -2,8 +2,8 @@
 :host {
   --primary: #2c3e50;
   --primary-hover: #1a252f;
-  --accent: #27ae60;
-  --accent-hover: #219653;
+  --accent: #a1a1a1;
+  --accent-hover: #393939;
   --card-bg: #ffffff;
   --text-main: #2c3e50;
   --text-muted: #7f8c8d;
@@ -250,4 +250,159 @@ app-lista-prob {
   color: #6c757d;
   font-style: italic;
   margin: 0;
+}
+
+/* --- KARTA PRÓBY I TABELA NA CAŁĄ SZEROKOŚĆ --- */
+
+.proba-card {
+  width: 100%;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  border: 0.0625rem solid var(--border-color);
+  box-sizing: border-box;
+  margin-bottom: 1.5rem;
+}
+
+.proba-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 0.125rem solid #edf2f7;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+.proba-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.proba-table th,
+.proba-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.proba-table th {
+  background-color: #f8fafc;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+
+.proba-table tr.is-done {
+  background-color: #ffffff;
+}
+
+/* Szerokości kolumn */
+.col-nr {
+  width: 5%;
+  text-align: center;
+}
+
+.col-stan {
+  width: 15%;
+  text-align: center;
+}
+
+.col-akcje {
+  width: 20%;
+  text-align: right;
+}
+
+.tresc-cell {
+  width: 40%;
+}
+
+/* Statusy i przyciski */
+.badge-status {
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.375rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-block;
+  text-transform: uppercase;
+}
+
+.badge-status.zaliczone {
+  background-color: #00aa51;
+  color: #000000;
+}
+
+.badge-status.otwarta {
+  background-color: #daaf00;
+  color: #000000;
+}
+
+.btn-group {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.btn-success {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-success:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-warning {
+  background-color: #a0a0a0;
+  color: #ffffff;
+}
+
+.btn-warning:hover {
+  background-color: #393939;
+}
+
+/* Formularz dodawania zadania */
+.dodaj-zadanie-section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.formularz-box {
+  background-color: #f8fafc;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  margin-top: 1rem;
+}
+
+.formularz-box h4 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: var(--primary);
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.form-actions .btn {
+  width: auto;
 }

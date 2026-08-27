@@ -12,8 +12,8 @@ import {Api, Zadanie} from './services/api';
     <h3>Przeglądanie zadań</h3>
 
     <div *ngIf="wszystkieZadania && wszystkieZadania.length>0; else brakZadan">
-      <div *ngFor="let zadanie of wszystkieZadania" class="podopieczny-box">
-        <p class="podopieczny-header" *ngIf="zadanie.tresc">
+      <div *ngFor="let zadanie of wszystkieZadania" >
+        <p  *ngIf="zadanie.tresc">
           {{ zadanie.tresc }}
         </p>
 

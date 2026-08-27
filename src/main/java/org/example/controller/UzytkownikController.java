@@ -4,10 +4,12 @@ import com.fasterxml.jackson.annotation.JsonView;
 import org.example.model.Uzytkownik;
 import org.example.repository.UzytkownikRepo;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.example.view.Views;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/uzytkownicy")
@@ -74,6 +76,21 @@ public class UzytkownikController {
                     org.springframework.http.HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika o podanym ID!");
         }
         uzytkownikRepo.deleteById(id);
+    }
+
+    @PatchMapping("/{id}/stopien")
+    public ResponseEntity<Uzytkownik> zmienStopien(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body) {
+
+        String nowyStopien = body.get("stopien");
+        Uzytkownik user = uzytkownikRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        user.setStopien(nowyStopien);
+        Uzytkownik zaktualizowany = uzytkownikRepo.save(user);
+
+        return ResponseEntity.ok(zaktualizowany);
     }
 }
 

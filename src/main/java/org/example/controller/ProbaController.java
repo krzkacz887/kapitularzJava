@@ -7,6 +7,7 @@ import org.example.repository.UzytkownikRepo;
 import org.example.repository.ZadanieRepo;
 import org.example.view.Views;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +39,7 @@ public class ProbaController {
     @PostMapping
     @Transactional
     @JsonView(Views.Publiczne.class)
-    public Proba createProba(@RequestBody CreateProbaDTO dto) {
+    public ResponseEntity<Proba> createProba(@RequestBody CreateProbaDTO dto) {
         if (dto.getUzytkownikId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wymagane jest uzytkownikId!");
         }
@@ -57,8 +58,7 @@ public class ProbaController {
 
         Proba zapisana = probaRepo.save(nowaProba);
 
-        probaRepo.flush();
-        return zapisana;
+        return ResponseEntity.ok(zapisana);
     }
 
     @GetMapping("/{id}")
@@ -132,4 +132,6 @@ public class ProbaController {
         probaRepo.save(proba);
         return zadanie;
     }
+
+
 }

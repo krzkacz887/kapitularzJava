@@ -19,8 +19,8 @@ public class Proba{
     @JsonView(Views.Publiczne.class)
     private Long id;
 
-    @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "uzytkownik_id", unique = true)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "uzytkownik_id")
     @JsonView(Views.Publiczne.class)
     private Uzytkownik uzytkownik;
 
@@ -33,6 +33,8 @@ public class Proba{
     @JsonView(Views.Publiczne.class)
     private List<ZadanieNaKarcie> zadaniaNaKarcie;
 
+    @JsonView(Views.Publiczne.class)
     private String dataOtwarcia;
+    @JsonView(Views.Publiczne.class)
     private String stopien;
 }

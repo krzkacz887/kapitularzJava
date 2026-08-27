@@ -20,7 +20,7 @@ public class ZadanieNaKarcie {
 
     @ManyToOne
     @JoinColumn(name = "proba_id")
-    @JsonIgnoreProperties("zadaniaNaKarcie")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Proba proba;
 
     @ManyToOne
