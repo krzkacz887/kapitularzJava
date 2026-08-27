@@ -1,6 +1,6 @@
 
 <div class="container">
-  <h1>Kapitularz App</h1>
+  <div class="title"><h1><span #typedElement></span></h1></div>
 
   <!-- 1. FORMULARZ LOGOWANIA -->
   <div *ngIf="!zalogowanyUzytkownik" class="card">
@@ -60,23 +60,58 @@
     </div>
     <!-- panel opiekuna -->
     <div *ngIf="zalogowanyUzytkownik.rola === 'OPIEKUN'">
-      <app-dodaj-podopiecznego
-        [zalogowanyRola]="'OPIEKUN'"
-        [opiekunId]="zalogowanyUzytkownik.id"
-        (poDodaniu)="odswiezDane()">
-      </app-dodaj-podopiecznego>
-      <app-dodaj-probe
-        [opiekunId]="zalogowanyUzytkownik.id"
-        (poDodaniu)="odswiezDane()">
-      </app-dodaj-probe>
+
+      <div class="basic-module-box">
+      <div class="basic-module-header" (click)="toggleRozwiniecie(0)">
+        <h4>
+          <span class="arrow">{{ czyRozwiniety(0) ? '▼' : '▶' }}</span>
+          utwórz nowego podopiecznego
+          </h4>
+      </div>
+      <div class="basic-module-content" *ngIf="czyRozwiniety(0)">
+        <app-dodaj-podopiecznego
+          [zalogowanyRola]="'OPIEKUN'"
+          [opiekunId]="zalogowanyUzytkownik.id"
+          (poDodaniu)="odswiezDane()">
+        </app-dodaj-podopiecznego>
+      </div>
+      </div>
+
+      <div class="basic-module-box">
+      <div class="basic-module-header" (click)="toggleRozwiniecie(1)">
+        <h4>
+          <span class="arrow">{{ czyRozwiniety(1) ? '▼' : '▶' }}</span>
+          Otwórz nową próbę
+        </h4>
+      </div>
+      <div class="basic-module-content" *ngIf="czyRozwiniety(1)">
+        <app-dodaj-probe
+          [opiekunId]="zalogowanyUzytkownik.id"
+          (poDodaniu)="odswiezDane()">
+        </app-dodaj-probe>
+      </div>
+      </div>
+
+      <div class="basic-module-box">
+      <div class="basic-module-header" (click)="toggleRozwiniecie(2)">
+        <h4>
+          <span class="arrow">{{ czyRozwiniety(2) ? '▼' : '▶' }}</span>
+          Przeglądaj zadania
+        </h4>
+      </div>
+      <div class="basic-module-content" *ngIf="czyRozwiniety(2)">
+        <app-lista-zadan>
+          (odswiez)="odswiezDane()">
+        </app-lista-zadan>
+      </div>
+      </div>
+
       <app-lista-prob
         [podopieczni]="podopieczni"
         [rolaOpiekuna]="zalogowanyUzytkownik.rola"
         (odswiez)="odswiezDane()">
       </app-lista-prob>
-      <app-lista-zadan>
-        (odswiez)="odswiezDane()">
-      </app-lista-zadan>
+
     </div>
 
 

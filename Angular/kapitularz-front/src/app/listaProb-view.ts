@@ -11,9 +11,9 @@ import { ProbaViewComponent } from './proba-view';
       <h3>Moi Podopieczni</h3>
 
       <div *ngIf="podopieczni && podopieczni.length > 0; else brakPodopiecznych">
-        <div *ngFor="let harcerz of podopieczni" class="podopieczny-box">
+        <div *ngFor="let harcerz of podopieczni" class="basic-module-box">
 
-          <div class="podopieczny-header" (click)="toggleRozwiniecie(harcerz.id)">
+          <div class="basic-module-header" (click)="toggleRozwiniecie(harcerz.id)">
             <h4>
               <span class="arrow">{{ czyRozwiniety(harcerz.id) ? '▼' : '▶' }}</span>
               {{ harcerz.imie }} {{ harcerz.nazwisko }} ({{ harcerz.stopien || 'Brak stopnia' }})
@@ -26,7 +26,7 @@ import { ProbaViewComponent } from './proba-view';
             </ng-template>
           </div>
 
-          <div class="podopieczny-content" *ngIf="czyRozwiniety(harcerz.id)">
+          <div class="basic-module-content" *ngIf="czyRozwiniety(harcerz.id)">
             <app-proba-view
               *ngIf="harcerz.proba; else brakProby"
               [proba]="harcerz.proba"

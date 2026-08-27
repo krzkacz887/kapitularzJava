@@ -1,13 +1,14 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Api, Proba, Uzytkownik } from './services/api';
-import {ProbaViewComponent} from './proba-view';
-import {DodajPodopiecznegoComponent} from './dodajUzytkownika';
-import {ListaPodopiecznychComponent} from './listaProb-view';
-import {DodajProbeComponent} from './dodajProbe-view';
+import { ProbaViewComponent } from './proba-view';
+import { DodajPodopiecznegoComponent } from './dodajUzytkownika';
+import { ListaPodopiecznychComponent } from './listaProb-view';
+import { DodajProbeComponent } from './dodajProbe-view';
 import { forkJoin } from 'rxjs';
-import {listaZadanComponent} from './listaZadan-view';
+import { listaZadanComponent } from './listaZadan-view';
+import Typed from 'typed.js';
 
 @Component({
   selector: 'app-root',
@@ -16,7 +17,10 @@ import {listaZadanComponent} from './listaZadan-view';
   templateUrl: './app.html',
   styleUrls: ['./app.css', 'style.css']
 })
-export class App implements OnInit{
+export class App implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('typedElement') typedElement!: ElementRef;
+  private typed!: Typed;
+
   loginInput: string = '';
   hasloInput: string = '';
   zalogowano: boolean = false;
@@ -24,10 +28,11 @@ export class App implements OnInit{
   mojaProba: Proba | null = null;
   blad: string = '';
   podopieczni: any[] = [];
+  moduly: boolean[] = [false, false, false, false, false];
 
   constructor(
     private apiService: Api,
-  private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -39,6 +44,30 @@ export class App implements OnInit{
     }
   }
 
+  ngAfterViewInit(): void {
+    if (this.typedElement) {
+      this.typed = new Typed(this.typedElement.nativeElement, {
+        strings: ['Kapitularz'],
+        typeSpeed: 200,
+        startDelay: 200,
+        showCursor: true,
+        cursorChar: '|',
+        loop: false,
+        onComplete: (self) => {
+          setTimeout(() => {
+            self.cursor.style.display = 'none';
+          }, 1000);
+        }
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.typed) {
+      this.typed.destroy();
+    }
+  }
+
   zaloguj(): void {
     if (!this.loginInput.trim() || !this.hasloInput.trim()) return;
 
@@ -46,15 +75,10 @@ export class App implements OnInit{
 
     this.apiService.zaloguj({ login: this.loginInput, haslo: this.hasloInput }).subscribe({
       next: (user) => {
-        // 1. Zapisz użytkownika w pamięci i stanie
         this.zalogowanyUzytkownik = user;
         this.zalogowano = true;
         sessionStorage.setItem('currentUser', JSON.stringify(user));
-
-        // 2. Pobierz odpowiednie dane ZANIM wymusisz odświeżenie widoku
         this.odswiezDane();
-
-        // 3. Wyczyść pola formularza
         this.loginInput = '';
         this.hasloInput = '';
       },
@@ -77,7 +101,7 @@ export class App implements OnInit{
       this.apiService.getProbaByUzytkownikId(this.zalogowanyUzytkownik.id).subscribe({
         next: (proba) => {
           this.mojaProba = proba;
-          this.cdr.detectChanges(); // Wymuś aktualizację po pobraniu próby
+          this.cdr.detectChanges();
         },
         error: () => {
           this.mojaProba = null;
@@ -129,5 +153,15 @@ export class App implements OnInit{
     this.mojaProba = null;
     this.loginInput = '';
     this.blad = '';
+    sessionStorage.removeItem('currentUser');
+    this.odswiezDane();
+  }
+
+  toggleRozwiniecie(id: number): void {
+    this.moduly[id] = !this.moduly[id];
+  }
+
+  czyRozwiniety(id: number): boolean {
+    return this.moduly[id];
   }
 }
