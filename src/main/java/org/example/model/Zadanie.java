@@ -25,6 +25,8 @@ public class Zadanie {
     @JsonView(Views.Publiczne.class)
     private String stopien;
     @JsonView(Views.Publiczne.class)
+    @Lob
+    @Column(name = "tresc", columnDefinition = "TEXT")
     private String tresc;
 
 }
